@@ -1,10 +1,11 @@
 """Track file lifecycle: the "orphaned_at" bookkeeping (kept in Python, not in DB triggers).
 
-A track is referenced while a row exists in ``user_library`` or ``playlist_tracks``. Every
-service that adds or removes such rows calls these functions in the same transaction. To
-avoid a race between "remove last reference" and "add a new reference", both paths lock
-the track row with ``SELECT ... FOR UPDATE`` before checking references. Implemented in
-task 3.6.
+A track is referenced while a row exists in ``user_library`` or ``playlist_tracks``.
+Manual uploads are also protected: the shared catalog (and unpublished drafts) must survive
+even when nobody has liked them. Every service that adds or removes references calls these
+functions in the same transaction. To avoid a race between "remove last reference" and
+"add a new reference", both paths lock the track row with ``SELECT ... FOR UPDATE`` before
+checking references. Implemented in task 3.6.
 """
 
 import uuid
@@ -29,6 +30,12 @@ class GarbageFile:
 
 
 async def _has_references(session: AsyncSession, track_id: uuid.UUID) -> bool:
+    upload = await session.scalar(
+        select(Track.id).where(Track.id == track_id, Track.source_provider == "upload")
+    )
+    if upload is not None:
+        return True
+
     library = await session.scalar(
         select(func.count()).select_from(UserLibrary).where(UserLibrary.track_id == track_id)
     )
@@ -65,7 +72,13 @@ async def on_references_removed(session: AsyncSession, track_ids: Collection[uui
 async def reconcile_orphans(session: AsyncSession) -> int:
     """Safety net for the nightly job: mark every unreferenced, non-orphaned track as orphaned
     and clear orphaned_at on referenced ones. Returns the number of rows changed."""
-    referenced = union(select(UserLibrary.track_id), select(PlaylistTrack.track_id)).subquery()
+    # Published uploads live in the shared catalog forever (until an admin deletes them);
+    # drafts are also kept until the admin explicitly discards them.
+    referenced = union(
+        select(UserLibrary.track_id),
+        select(PlaylistTrack.track_id),
+        select(Track.id).where(Track.source_provider == "upload"),
+    ).subquery()
     now = datetime.now(UTC)
 
     cleared = cast(

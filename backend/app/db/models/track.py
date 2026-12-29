@@ -33,10 +33,20 @@ class Track(UUIDPkMixin, TimestampMixin, Base):
         CheckConstraint("file_size IS NULL OR file_size >= 0", name="file_size_non_negative"),
         CheckConstraint("bitrate_kbps IS NULL OR bitrate_kbps > 0", name="bitrate_positive"),
         CheckConstraint("isrc ~ '^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$'", name="isrc_format"),
+        CheckConstraint(
+            "published_at IS NULL OR (source_provider = 'upload' AND status = 'ready' "
+            "AND file_path IS NOT NULL AND file_size IS NOT NULL)",
+            name="published_upload_ready",
+        ),
         Index(
             "ix_tracks_orphaned_at",
             "orphaned_at",
             postgresql_where=text("orphaned_at IS NOT NULL"),
+        ),
+        Index(
+            "ix_tracks_upload_published_at",
+            "published_at",
+            postgresql_where=text("source_provider = 'upload' AND published_at IS NOT NULL"),
         ),
     )
 
@@ -65,6 +75,9 @@ class Track(UUIDPkMixin, TimestampMixin, Base):
         server_default=TrackStatus.PENDING,
     )
     error: Mapped[str | None] = mapped_column(Text)
+    # NULL for upload drafts. Published manual uploads are visible to every user in
+    # "Загруженные" and as new releases in "Моя волна", regardless of likes.
+    published_at: Mapped[datetime | None]
     # Set by app.services.track_lifecycle when the last reference disappears; GC deletes later.
     orphaned_at: Mapped[datetime | None]
 

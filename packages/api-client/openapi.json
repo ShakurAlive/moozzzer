@@ -1211,18 +1211,46 @@
         }
       }
     },
-    "/api/v1/admin/tracks/upload": {
+    "/api/v1/admin/uploads": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "List Uploads",
+        "operationId": "list_uploads_api_v1_admin_uploads_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TrackOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Uploads Api V1 Admin Uploads Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
       "post": {
         "tags": [
           "admin"
         ],
-        "summary": "Upload Track",
-        "operationId": "upload_track_api_v1_admin_tracks_upload_post",
+        "summary": "Upload Tracks",
+        "operationId": "upload_tracks_api_v1_admin_uploads_post",
         "requestBody": {
           "content": {
             "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/Body_upload_track_api_v1_admin_tracks_upload_post"
+                "$ref": "#/components/schemas/Body_upload_tracks_api_v1_admin_uploads_post"
               }
             }
           },
@@ -1234,7 +1262,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/TrackOut"
+                  "$ref": "#/components/schemas/UploadBatchOut"
                 }
               }
             }
@@ -1256,23 +1284,299 @@
           }
         ]
       }
+    },
+    "/api/v1/admin/uploads/{track_id}": {
+      "patch": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Update Upload",
+        "operationId": "update_upload_api_v1_admin_uploads__track_id__patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "track_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Track Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_update_upload_api_v1_admin_uploads__track_id__patch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrackOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Delete Upload",
+        "operationId": "delete_upload_api_v1_admin_uploads__track_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "track_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Track Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/uploads/{track_id}/publish": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Publish Upload",
+        "operationId": "publish_upload_api_v1_admin_uploads__track_id__publish_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "track_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Track Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrackOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/uploads": {
+      "get": {
+        "tags": [
+          "uploads"
+        ],
+        "summary": "List Uploads",
+        "operationId": "list_uploads_api_v1_uploads_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TrackOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Uploads Api V1 Uploads Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/wave/new-releases": {
+      "get": {
+        "tags": [
+          "wave"
+        ],
+        "summary": "New Releases",
+        "operationId": "new_releases_api_v1_wave_new_releases_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TrackOut"
+                  },
+                  "title": "Response New Releases Api V1 Wave New Releases Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
-      "Body_upload_track_api_v1_admin_tracks_upload_post": {
+      "Body_update_upload_api_v1_admin_uploads__track_id__patch": {
         "properties": {
-          "file": {
-            "type": "string",
-            "contentMediaType": "application/octet-stream",
-            "title": "File"
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "artist": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Artist"
+          },
+          "cover": {
+            "anyOf": [
+              {
+                "type": "string",
+                "contentMediaType": "application/octet-stream"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cover"
+          },
+          "remove_cover": {
+            "type": "boolean",
+            "title": "Remove Cover",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "Body_update_upload_api_v1_admin_uploads__track_id__patch"
+      },
+      "Body_upload_tracks_api_v1_admin_uploads_post": {
+        "properties": {
+          "files": {
+            "items": {
+              "type": "string",
+              "contentMediaType": "application/octet-stream"
+            },
+            "type": "array",
+            "title": "Files"
           }
         },
         "type": "object",
         "required": [
-          "file"
+          "files"
         ],
-        "title": "Body_upload_track_api_v1_admin_tracks_upload_post"
+        "title": "Body_upload_tracks_api_v1_admin_uploads_post"
       },
       "HTTPValidationError": {
         "properties": {
@@ -1827,6 +2131,23 @@
               }
             ],
             "title": "Media Url"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "liked": {
+            "type": "boolean",
+            "title": "Liked",
+            "default": false
           }
         },
         "type": "object",
@@ -1841,6 +2162,48 @@
           "media_url"
         ],
         "title": "TrackOut"
+      },
+      "UploadBatchOut": {
+        "properties": {
+          "uploaded": {
+            "items": {
+              "$ref": "#/components/schemas/TrackOut"
+            },
+            "type": "array",
+            "title": "Uploaded"
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/UploadFailure"
+            },
+            "type": "array",
+            "title": "Errors"
+          }
+        },
+        "type": "object",
+        "required": [
+          "uploaded",
+          "errors"
+        ],
+        "title": "UploadBatchOut"
+      },
+      "UploadFailure": {
+        "properties": {
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          }
+        },
+        "type": "object",
+        "required": [
+          "filename",
+          "code"
+        ],
+        "title": "UploadFailure"
       },
       "UserOut": {
         "properties": {

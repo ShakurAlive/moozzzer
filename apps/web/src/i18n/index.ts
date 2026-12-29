@@ -4,6 +4,7 @@ const ru = {
   // Navigation
   "nav.wave": "Моя волна",
   "nav.search": "Поиск",
+  "nav.uploads": "Загруженные",
   "nav.library": "Медиатека",
   "nav.playlists": "Плейлисты",
   "nav.admin": "Администрирование",
@@ -11,16 +12,28 @@ const ru = {
   // Pages
   "page.wave.title": "Моя волна",
   "page.search.title": "Поиск",
+  "page.uploads.title": "Загруженные",
   "page.library.title": "Медиатека",
   "page.playlists.title": "Плейлисты",
   "page.admin.title": "Администрирование",
 
   // Empty states
-  "empty.wave.title": "Моя волна скоро появится",
-  "empty.wave.description": "Персональные рекомендации на основе ваших вкусов будут здесь.",
+  "empty.wave.title": "Новинок пока нет",
+  "empty.wave.description": "Опубликованные треки появятся здесь для всех пользователей.",
   "empty.search.title": "Ищите музыку",
   "empty.search.description": "Введите запрос, чтобы найти треки на внешних площадках.",
   "empty.search.noResults": "Ничего не найдено",
+  "empty.uploads.title": "Загруженных треков пока нет",
+  "empty.uploads.description": "Опубликованные администратором треки появятся здесь.",
+
+  // Wave
+  "wave.newReleases": "Новинки",
+  "wave.newReleasesHint": "Свежие треки, загруженные в сервис.",
+  "wave.error": "Не удалось загрузить новинки",
+
+  // Uploads
+  "uploads.subtitle": "Треки, которыми поделились администраторы",
+  "uploads.error": "Не удалось загрузить треки",
 
   // Player
   "player.nothingPlaying": "Ничего не играет",
@@ -43,6 +56,7 @@ const ru = {
 
   // Library
   "library.error": "Не удалось загрузить медиатеку",
+  "library.added": "Добавлено в медиатеку",
   "library.removed": "Удалено из медиатеки",
   "empty.library.title": "Медиатека пуста",
   "empty.library.description": "Добавленные треки появятся здесь.",
@@ -72,11 +86,56 @@ const ru = {
   "admin.invites.revoke": "Отозвать",
   "admin.invites.empty": "Пока нет приглашений",
   "admin.invites.error": "Не удалось загрузить приглашения",
-  "admin.upload.title": "Загрузить трек вручную",
-  "admin.upload.choose": "Выбрать mp3",
+  "admin.upload.title": "Загрузка треков",
+  "admin.upload.hint":
+    "Можно выбрать сразу несколько файлов. Они станут доступны другим только после публикации.",
+  "admin.upload.choose": "Выбрать файлы",
   "admin.upload.submit": "Загрузить",
-  "admin.upload.success": "Трек загружен",
-  "admin.upload.error": "Не удалось загрузить трек",
+  "admin.upload.uploading": "Загрузка…",
+  "admin.upload.selected": "Выбрано файлов",
+  "admin.upload.clear": "Очистить",
+  "admin.upload.success": "Треки загружены как черновики",
+  "admin.upload.successHint": "Теперь их можно отредактировать и опубликовать.",
+  "admin.upload.partial": "Некоторые файлы не удалось загрузить",
+  "admin.upload.error": "Не удалось загрузить файлы",
+  "admin.upload.tooMany": "За один раз можно загрузить не больше 20 файлов",
+  "admin.upload.error.unsupported": "Неподдерживаемый формат аудио",
+  "admin.upload.error.tooLarge": "Файл больше 200 МБ",
+  "admin.upload.error.empty": "Пустой файл",
+  "admin.upload.error.unknown": "Ошибка загрузки",
+
+  // Admin upload management
+  "admin.drafts.title": "Черновики",
+  "admin.drafts.empty": "Черновиков нет",
+  "admin.drafts.emptyHint": "Загрузите аудиофайлы — они появятся здесь до публикации.",
+  "admin.published.title": "Опубликованные треки",
+  "admin.published.empty": "Опубликованных треков пока нет",
+  "admin.published.emptyHint":
+    "Опубликованные треки появятся в разделе «Загруженные» и в «Моей волне».",
+  "admin.track.draft": "Черновик",
+  "admin.track.published": "Опубликован",
+  "admin.track.title": "Название трека",
+  "admin.track.artist": "Исполнитель",
+  "admin.track.cover": "Обложка",
+  "admin.track.replaceCover": "Заменить обложку",
+  "admin.track.removeCover": "Убрать обложку",
+  "admin.track.save": "Сохранить",
+  "admin.track.saving": "Сохранение…",
+  "admin.track.publish": "Опубликовать",
+  "admin.track.publishing": "Публикация…",
+  "admin.track.delete": "Удалить",
+  "admin.track.deleting": "Удаление…",
+  "admin.track.deleteConfirm":
+    "Удалить трек из сервиса? Он исчезнет у всех пользователей, включая медиатеки и плейлисты.",
+  "admin.track.saved": "Изменения сохранены",
+  "admin.track.publishedToast": "Трек опубликован",
+  "admin.track.deleted": "Трек удалён",
+  "admin.track.error": "Не удалось сохранить изменения",
+  "admin.track.publishError": "Не удалось опубликовать трек",
+  "admin.track.deleteError": "Не удалось удалить трек",
+  "admin.track.titleRequired": "Укажите название трека",
+  "admin.track.artistRequired": "Укажите исполнителя",
+  "admin.track.publishedAt": "Опубликован",
 
   // Toasts
   "toast.comingSoon": "Скоро появится",
@@ -90,6 +149,8 @@ const ru = {
   "common.prev": "Предыдущий трек",
   "common.shuffle": "Перемешать",
   "common.repeat": "Повторять",
+  "common.like": "Добавить в медиатеку",
+  "common.unlike": "Убрать из медиатеки",
 
   // Auth
   "auth.title.login": "Вход",

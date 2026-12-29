@@ -25,7 +25,7 @@ def make_track(**kw: object) -> Track:
     defaults: dict[str, object] = {
         "title": "Song",
         "artist": "Artist",
-        "source_provider": "upload",
+        "source_provider": "youtube_music",
         "source_id": uuid.uuid4().hex,
         "status": TrackStatus.READY,
         "file_path": "aa/song.mp3",
@@ -135,3 +135,42 @@ async def test_delete_playlist_cascades_and_orphans(db_session: AsyncSession) ->
     await db_session.flush()
 
     assert track.orphaned_at is not None
+
+
+async def test_uploaded_tracks_are_protected_from_gc(db_session: AsyncSession) -> None:
+    old_orphan = datetime.now(UTC) - timedelta(days=8)
+    upload = make_track(source_provider="upload", orphaned_at=old_orphan)
+    db_session.add(upload)
+    await db_session.flush()
+
+    changed = await track_lifecycle.reconcile_orphans(db_session)
+    await db_session.refresh(upload)
+    assert changed == 1
+    assert upload.orphaned_at is None
+
+    # Even a stale orphan marker must not let the nightly GC delete a shared upload.
+    upload.orphaned_at = old_orphan
+    await db_session.flush()
+    garbage = await track_lifecycle.collect_garbage(
+        db_session, datetime.now(UTC) - timedelta(days=7)
+    )
+    await db_session.refresh(upload)
+
+    assert garbage == []
+    assert upload.orphaned_at is None
+
+
+async def test_removing_last_upload_like_keeps_shared_track(db_session: AsyncSession) -> None:
+    user = make_user()
+    upload = make_track(source_provider="upload", published_at=datetime.now(UTC))
+    db_session.add_all([user, upload])
+    await db_session.flush()
+    db_session.add(UserLibrary(user_id=user.id, track_id=upload.id))
+    await db_session.flush()
+
+    await db_session.delete(await db_session.get(UserLibrary, (user.id, upload.id)))
+    await db_session.flush()
+    await track_lifecycle.on_references_removed(db_session, [upload.id])
+    await db_session.flush()
+
+    assert upload.orphaned_at is None

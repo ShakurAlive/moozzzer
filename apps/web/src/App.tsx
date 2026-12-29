@@ -9,6 +9,7 @@ import { PlaylistDetailPage } from "@/pages/PlaylistDetailPage";
 import { PlaylistsPage } from "@/pages/PlaylistsPage";
 import { RegisterPage } from "@/pages/RegisterPage";
 import { SearchPage } from "@/pages/SearchPage";
+import { UploadsPage } from "@/pages/UploadsPage";
 import { WavePage } from "@/pages/WavePage";
 import { useAuthStore } from "@/stores/auth";
 
@@ -34,6 +35,7 @@ export function App() {
         <Route index element={<Navigate to="/wave" replace />} />
         <Route path="wave" element={<WavePage />} />
         <Route path="search" element={<SearchPage />} />
+        <Route path="uploads" element={<UploadsPage />} />
         <Route path="library" element={<LibraryPage />} />
         <Route path="playlists" element={<PlaylistsPage />} />
         <Route path="playlists/:playlistId" element={<PlaylistDetailPage />} />

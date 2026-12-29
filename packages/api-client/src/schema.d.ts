@@ -316,7 +316,25 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/admin/tracks/upload": {
+    "/api/v1/admin/uploads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Uploads */
+        get: operations["list_uploads_api_v1_admin_uploads_get"];
+        put?: never;
+        /** Upload Tracks */
+        post: operations["upload_tracks_api_v1_admin_uploads_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/uploads/{track_id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -325,8 +343,60 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Upload Track */
-        post: operations["upload_track_api_v1_admin_tracks_upload_post"];
+        post?: never;
+        /** Delete Upload */
+        delete: operations["delete_upload_api_v1_admin_uploads__track_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Upload */
+        patch: operations["update_upload_api_v1_admin_uploads__track_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/admin/uploads/{track_id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Publish Upload */
+        post: operations["publish_upload_api_v1_admin_uploads__track_id__publish_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/uploads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Uploads */
+        get: operations["list_uploads_api_v1_uploads_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/wave/new-releases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** New Releases */
+        get: operations["new_releases_api_v1_wave_new_releases_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -337,10 +407,24 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        /** Body_upload_track_api_v1_admin_tracks_upload_post */
-        Body_upload_track_api_v1_admin_tracks_upload_post: {
-            /** File */
-            file: string;
+        /** Body_update_upload_api_v1_admin_uploads__track_id__patch */
+        Body_update_upload_api_v1_admin_uploads__track_id__patch: {
+            /** Title */
+            title?: string | null;
+            /** Artist */
+            artist?: string | null;
+            /** Cover */
+            cover?: string | null;
+            /**
+             * Remove Cover
+             * @default false
+             */
+            remove_cover: boolean;
+        };
+        /** Body_upload_tracks_api_v1_admin_uploads_post */
+        Body_upload_tracks_api_v1_admin_uploads_post: {
+            /** Files */
+            files: string[];
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -547,6 +631,27 @@ export interface components {
             cover_url: string | null;
             /** Media Url */
             media_url: string | null;
+            /** Published At */
+            published_at?: string | null;
+            /**
+             * Liked
+             * @default false
+             */
+            liked: boolean;
+        };
+        /** UploadBatchOut */
+        UploadBatchOut: {
+            /** Uploaded */
+            uploaded: components["schemas"]["TrackOut"][];
+            /** Errors */
+            errors: components["schemas"]["UploadFailure"][];
+        };
+        /** UploadFailure */
+        UploadFailure: {
+            /** Filename */
+            filename: string;
+            /** Code */
+            code: string;
         };
         /** UserOut */
         UserOut: {
@@ -1309,7 +1414,27 @@ export interface operations {
             };
         };
     };
-    upload_track_api_v1_admin_tracks_upload_post: {
+    list_uploads_api_v1_admin_uploads_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrackOut"][];
+                };
+            };
+        };
+    };
+    upload_tracks_api_v1_admin_uploads_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -1318,7 +1443,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "multipart/form-data": components["schemas"]["Body_upload_track_api_v1_admin_tracks_upload_post"];
+                "multipart/form-data": components["schemas"]["Body_upload_tracks_api_v1_admin_uploads_post"];
             };
         };
         responses: {
@@ -1328,7 +1453,153 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/json": components["schemas"]["UploadBatchOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_upload_api_v1_admin_uploads__track_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                track_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_upload_api_v1_admin_uploads__track_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                track_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_update_upload_api_v1_admin_uploads__track_id__patch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
                     "application/json": components["schemas"]["TrackOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    publish_upload_api_v1_admin_uploads__track_id__publish_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                track_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrackOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_uploads_api_v1_uploads_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrackOut"][];
+                };
+            };
+        };
+    };
+    new_releases_api_v1_wave_new_releases_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrackOut"][];
                 };
             };
             /** @description Validation Error */

@@ -1,4 +1,13 @@
-import { AudioWaveform, Library, ListMusic, LogOut, Music2, Search, Settings } from "lucide-react";
+import {
+  AudioWaveform,
+  Library,
+  ListMusic,
+  LogOut,
+  Music2,
+  Search,
+  Settings,
+  Upload,
+} from "lucide-react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { IconButton } from "@/components/ui/IconButton";
 import { t, type MessageKey } from "@/i18n";
@@ -8,6 +17,7 @@ import { useAuthStore } from "@/stores/auth";
 const navItems: { to: string; icon: typeof Music2; labelKey: MessageKey }[] = [
   { to: "/wave", icon: AudioWaveform, labelKey: "nav.wave" },
   { to: "/search", icon: Search, labelKey: "nav.search" },
+  { to: "/uploads", icon: Upload, labelKey: "nav.uploads" },
   { to: "/library", icon: Library, labelKey: "nav.library" },
   { to: "/playlists", icon: ListMusic, labelKey: "nav.playlists" },
 ];
