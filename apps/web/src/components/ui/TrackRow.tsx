@@ -1,4 +1,4 @@
-import { Ellipsis, Music, Pause, Play } from "lucide-react";
+import { Ellipsis, Heart, Music, Pause, Play } from "lucide-react";
 import { Equalizer } from "@/components/ui/Equalizer";
 import { IconButton } from "@/components/ui/IconButton";
 import { t } from "@/i18n";
@@ -10,7 +10,9 @@ export interface TrackRowProps {
   track: Track;
   isActive?: boolean;
   isPlaying?: boolean;
+  liked?: boolean;
   onPlay?: () => void;
+  onLike?: () => void;
   onMenu?: () => void;
 }
 
@@ -18,7 +20,9 @@ export function TrackRow({
   track,
   isActive = false,
   isPlaying = false,
+  liked = false,
   onPlay,
+  onLike,
   onMenu,
 }: TrackRowProps) {
   const duration = track.durationMs !== null ? Math.round(track.durationMs / 1000) : null;
@@ -76,9 +80,22 @@ export function TrackRow({
         )}
       </div>
 
-      <IconButton label={t("common.more")} onClick={onMenu}>
-        <Ellipsis className="size-5" aria-hidden />
-      </IconButton>
+      {onLike ? (
+        <IconButton
+          label={liked ? t("common.unlike") : t("common.like")}
+          onClick={onLike}
+          aria-pressed={liked}
+          className={cn(liked && "text-destructive")}
+        >
+          <Heart className="size-5" fill={liked ? "currentColor" : "none"} aria-hidden />
+        </IconButton>
+      ) : null}
+
+      {onMenu ? (
+        <IconButton label={t("common.more")} onClick={onMenu}>
+          <Ellipsis className="size-5" aria-hidden />
+        </IconButton>
+      ) : null}
     </div>
   );
 }

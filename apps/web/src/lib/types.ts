@@ -11,6 +11,8 @@ export type Track = {
   coverUrl: string | null;
   mediaUrl: string | null;
   explicit: boolean;
+  publishedAt: string | null;
+  liked: boolean;
 };
 
 export type Playlist = {

@@ -37,7 +37,7 @@ def make_track(**kw: object) -> Track:
     defaults: dict[str, object] = {
         "title": "Song",
         "artist": "Artist",
-        "source_provider": "upload",
+        "source_provider": "youtube_music",
         "source_id": uuid.uuid4().hex,
         "status": TrackStatus.READY,
         "file_path": "aa/song.mp3",

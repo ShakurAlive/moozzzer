@@ -239,6 +239,8 @@ export type TrackDto = {
   explicit: boolean;
   cover_url: string | null;
   media_url: string | null;
+  published_at: string | null;
+  liked: boolean;
 };
 
 export type PlaylistDto = {
@@ -261,6 +263,8 @@ export function trackFromDto(dto: TrackDto): Track {
     coverUrl: dto.cover_url,
     mediaUrl: dto.media_url,
     explicit: dto.explicit,
+    publishedAt: dto.published_at,
+    liked: dto.liked,
   };
 }
 
@@ -370,34 +374,103 @@ export function revokeInvite(id: string): Promise<void> {
   return requestNoContent(`/api/v1/invites/${id}`, { method: "DELETE", auth: true });
 }
 
-// --- admin manual upload (multipart, so it bypasses the JSON `request` helper) ---
+// --- manual uploads (multipart, so they bypass the JSON `request` helper) ---
 
-export async function uploadTrack(file: File): Promise<TrackDto> {
-  const formData = new FormData();
-  formData.append("file", file);
+export const MAX_UPLOAD_BATCH = 20;
 
-  const authHeaders = (): Record<string, string> =>
-    accessToken ? { Authorization: `Bearer ${accessToken}` } : {};
+export type UploadFailureDto = {
+  filename: string;
+  code: string;
+};
 
-  let response = await fetch("/api/v1/admin/tracks/upload", {
-    method: "POST",
-    headers: authHeaders(),
-    credentials: "include",
-    body: formData,
-  });
+export type UploadBatchDto = {
+  uploaded: TrackDto[];
+  errors: UploadFailureDto[];
+};
 
-  if (response.status === 401) {
-    await refreshAccessToken();
-    response = await fetch("/api/v1/admin/tracks/upload", {
-      method: "POST",
-      headers: authHeaders(),
+async function multipartRequest(
+  path: string,
+  method: "POST" | "PATCH",
+  formData: FormData,
+): Promise<Response> {
+  const send = (): Promise<Response> =>
+    fetch(path, {
+      method,
+      headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : undefined,
       credentials: "include",
       body: formData,
     });
+
+  let response: Response;
+  try {
+    response = await send();
+  } catch {
+    throw new ApiError(0, "network_error");
+  }
+
+  if (response.status === 401) {
+    await refreshAccessToken();
+    try {
+      response = await send();
+    } catch {
+      throw new ApiError(0, "network_error");
+    }
   }
 
   if (!response.ok) {
     throw await toApiError(response);
   }
-  return (await response.json()) as TrackDto;
+  return response;
+}
+
+export async function uploadTracks(files: File[]): Promise<UploadBatchDto> {
+  const formData = new FormData();
+  for (const file of files) {
+    formData.append("files", file);
+  }
+  const response = await multipartRequest("/api/v1/admin/uploads", "POST", formData);
+  return (await response.json()) as UploadBatchDto;
+}
+
+export function listAdminUploads(): Promise<TrackDto[]> {
+  return request<TrackDto[]>("/api/v1/admin/uploads", { auth: true });
+}
+
+export function updateUpload(
+  id: string,
+  input: {
+    title?: string;
+    artist?: string;
+    cover?: File;
+    removeCover?: boolean;
+  },
+): Promise<TrackDto> {
+  const formData = new FormData();
+  if (input.title !== undefined) formData.append("title", input.title);
+  if (input.artist !== undefined) formData.append("artist", input.artist);
+  if (input.cover !== undefined) formData.append("cover", input.cover);
+  if (input.removeCover === true) formData.append("remove_cover", "true");
+
+  return multipartRequest(`/api/v1/admin/uploads/${id}`, "PATCH", formData).then(
+    async (response) => (await response.json()) as TrackDto,
+  );
+}
+
+export function publishUpload(id: string): Promise<TrackDto> {
+  return request<TrackDto>(`/api/v1/admin/uploads/${id}/publish`, {
+    method: "POST",
+    auth: true,
+  });
+}
+
+export function deleteUpload(id: string): Promise<void> {
+  return requestNoContent(`/api/v1/admin/uploads/${id}`, { method: "DELETE", auth: true });
+}
+
+export function listUploadedTracks(): Promise<TrackDto[]> {
+  return request<TrackDto[]>("/api/v1/uploads", { auth: true });
+}
+
+export function listNewReleases(limit = 50): Promise<TrackDto[]> {
+  return request<TrackDto[]>(`/api/v1/wave/new-releases?limit=${String(limit)}`, { auth: true });
 }

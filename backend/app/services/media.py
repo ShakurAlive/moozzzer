@@ -44,6 +44,11 @@ def cover_relpath(track_id: uuid.UUID, ext: str) -> str:
     return f"{shard_dir(track_id)}/{track_id}.cover.{ext.lower()}"
 
 
+def versioned_cover_relpath(track_id: uuid.UUID, ext: str) -> str:
+    """A fresh cover path, so replacing a cover never overwrites the previous file."""
+    return f"{shard_dir(track_id)}/{track_id}.cover.{uuid.uuid4().hex[:12]}.{ext.lower()}"
+
+
 def resolve(relpath: str) -> Path:
     """Absolute path for a DB-stored relative path, confined to MEDIA_ROOT."""
     root = Path(get_settings().media_root).resolve()

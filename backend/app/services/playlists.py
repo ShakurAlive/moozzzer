@@ -146,7 +146,7 @@ async def add_track(
 ) -> None:
     await _get_owned(session, user, playlist_id)
     track = await session.scalar(select(Track).where(Track.id == track_id).with_for_update())
-    if track is None:
+    if track is None or not tracks.is_visible_in_catalog(track):
         raise AppError(404, "track_not_found")
 
     existing = await session.get(PlaylistTrack, (playlist_id, track_id))

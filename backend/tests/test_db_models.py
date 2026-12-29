@@ -102,6 +102,17 @@ async def test_ready_track_requires_file(db_session: AsyncSession) -> None:
         await db_session.flush()
 
 
+async def test_only_ready_upload_can_be_published(db_session: AsyncSession) -> None:
+    db_session.add(
+        make_track(
+            status=TrackStatus.PENDING,
+            published_at=datetime.now(UTC),
+        )
+    )
+    with pytest.raises(IntegrityError, match="ck_tracks_published_upload_ready"):
+        await db_session.flush()
+
+
 async def test_track_in_library_cannot_be_deleted(db_session: AsyncSession) -> None:
     user, track = make_user(), make_track()
     db_session.add_all([user, track])
